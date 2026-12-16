@@ -64,7 +64,8 @@ jobs:
             build/build.sh build/package_bundle.sh build/eink/build.sh \
             build/ozone-fbdev/apply.sh build/kindle-shell/apply.sh \
             package/build.sh package/kobrowser/run.sh \
-            package/kindle/documents/KOBrowser.sh tools/build.sh
+            package/kindle/documents/KOBrowser.sh tools/build.sh \
+            package/loftreader.sh package/desktop/run.sh package/desktop/install-chrome.sh
       - name: KOReader plugin (Lua syntax)
         run: |
           for f in package/koreader/plugins/kobrowser.koplugin/*.lua; do
@@ -74,7 +75,26 @@ jobs:
         run: |
           python3 -m py_compile build/patches/apply_pa_no_madvise.py
           python3 -m json.tool package/kindle/extensions/kobrowser/menu.json > /dev/null
+          python3 -m json.tool package/desktop/chrome.json > /dev/null
+          python3 -m json.tool loftreader/base.json > /dev/null
       - name: VERSION and CHANGELOG agree
         run: |
           v=$(cat VERSION)
           grep -q "^## \[$v\]" CHANGELOG.md || { echo "CHANGELOG.md has no section for $v"; exit 1; }
+
+  loftreader:
+    # The packages LoftReader installs, and the desktop flavour actually
+    # starting Chrome for Testing with the DevTools port LoftReader uses.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the LoftReader packages
+        run: sh package/loftreader.sh
+      - name: Desktop flavour starts and serves DevTools
+        run: |
+          mkdir -p /tmp/t && unzip -q dist/kobrowser-desktop-*.zip -d /tmp/t
+          /tmp/t/kobrowser/install-chrome.sh --deps
+          KOBROWSER_FLAGS=--headless=new sh /tmp/t/kobrowser/run.sh run about:blank &
+          for i in $(seq 30); do curl -fsS http://127.0.0.1:9222/json/version && break; sleep 1; done
+          sh /tmp/t/kobrowser/run.sh status | grep -q running
+          sh /tmp/t/kobrowser/run.sh stop
