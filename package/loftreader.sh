@@ -62,7 +62,7 @@ fi
 # --- Desktop ------------------------------------------------------------
 d=$work/desktop/kobrowser
 mkdir -p "$d/licenses"
-cp "$REPO/package/desktop/run.sh" "$REPO/package/desktop/install-chrome.sh" "$REPO/package/desktop/chrome.json" "$d/"
+cp "$REPO/package/desktop/run.sh" "$REPO/package/desktop/install-chrome.sh" "$REPO/package/desktop/chrome.json" "$REPO/package/desktop/deb.deps" "$d/"
 cp "$REPO/loftreader/README.txt" "$d/LOFTREADER.txt"
 cp "$REPO/LICENSE" "$d/licenses/LICENSE.txt"
 echo "$LOFT_VERSION" > "$d/LOFTREADER-VERSION"

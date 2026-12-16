@@ -84,7 +84,7 @@ jobs:
 
   loftreader:
     # The packages LoftReader installs, and the desktop flavour actually
-    # starting Chrome for Testing with the DevTools port LoftReader uses.
+    # starting Chromium with the DevTools port LoftReader uses.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
