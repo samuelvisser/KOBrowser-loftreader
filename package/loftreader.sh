@@ -7,6 +7,7 @@
 #                                              running the KOReader emulator
 #
 #   sh package/loftreader.sh [kobo release zip]
+#   sh package/loftreader.sh --desktop     the desktop package only
 #
 # The Kobo package takes the browser from a kobrowser-kobo-<version>.zip:
 # the one given, dist/kobrowser-kobo-$(cat VERSION).zip from a local build,
@@ -29,7 +30,11 @@ reproducible_zip() { # dir-with-kobrowser/ out.zip
     (cd "$1" && find kobrowser -print | sort | zip -q -X -9 "$2" -@)
 }
 
+desktop_only=no
+[ "${1:-}" = --desktop ] && { desktop_only=yes; shift; }
+
 # --- Kobo ---------------------------------------------------------------
+if [ "$desktop_only" = no ]; then
 base=${1:-}
 [ -n "$base" ] || { f="$DIST/kobrowser-kobo-$(cat "$REPO/VERSION").zip"; [ -f "$f" ] && base=$f; }
 if [ -z "$base" ]; then
@@ -52,6 +57,7 @@ size=$(wc -c < "$out")
 # LoftReader's update channel is a git repository: GitHub refuses files over 100 MB.
 [ "$size" -lt 100000000 ] || { echo "E: $out is $size bytes, over 100 MB" >&2; exit 1; }
 echo "$out"
+fi
 
 # --- Desktop ------------------------------------------------------------
 d=$work/desktop/kobrowser
