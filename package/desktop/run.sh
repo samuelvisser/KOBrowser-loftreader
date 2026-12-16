@@ -1,10 +1,11 @@
 #!/bin/sh
 # KOBrowser, desktop flavour: the same commands as the e-reader's run.sh, for
 # a Linux desktop or VM where KOReader (or LoftReader) runs as an emulator.
-# It runs Chrome for Testing (installed next to this script by
-# install-chrome.sh) or the system's Chromium in a window the size of a Kobo
-# Libra Colour at half scale, with the same local DevTools port
-# (127.0.0.1:9222) the e-reader build opens.
+# It runs Chromium (installed next to this script by install-chrome.sh) or
+# the system's Chromium in a window the size of a Kobo Libra Colour at half
+# scale, with the same local DevTools port (127.0.0.1:9222) the e-reader
+# build opens. The window has no tabs, address bar or infobars: like on the
+# e-reader, LoftReader draws its own bar into the page.
 #
 #   run.sh run [url]     start the browser and wait until it exits
 #   run.sh launch [url]  the same (there is no system UI to hand over)
@@ -12,7 +13,7 @@
 #   run.sh status
 #
 # KOBROWSER_PROFILE   profile directory (default: profile/ next to this script)
-# KOBROWSER_APP=1     a window without the address bar (reading a document)
+# KOBROWSER_APP=0     a normal Chromium window, with tabs and address bar
 # KOBROWSER_WINDOW    window size, default 632,840 (half of 1264x1680)
 # KOBROWSER_CHROME    the browser binary to use instead
 # KOBROWSER_FLAGS     extra command-line flags
@@ -49,7 +50,9 @@ run_browser() {
     # Chrome's setuid sandbox helper, where install-chrome.sh --deps set it up.
     sb=$(dirname "$chrome")/chrome_sandbox
     [ -u "$sb" ] && export CHROME_DEVEL_SANDBOX="$sb"
-    if [ "${KOBROWSER_APP:-0}" = 1 ]; then target="--app=$url"; else target=$url; fi
+    if [ "${KOBROWSER_APP:-1}" = 1 ]; then target="--app=$url"; else target=$url; fi
+    # No "Google API keys are missing" bar: this browser uses no Google services.
+    export GOOGLE_API_KEY=no GOOGLE_DEFAULT_CLIENT_ID=no GOOGLE_DEFAULT_CLIENT_SECRET=no
     log "starting $chrome: $url"
     # Wayland or X11, whichever the desktop has. Without this Chrome tries
     # X11, which fails on a Wayland session started without XAUTHORITY or

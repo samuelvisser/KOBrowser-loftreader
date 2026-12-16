@@ -10,7 +10,7 @@ releases are unchanged; the fork adds what LoftReader needs around them.
 | | |
 | --- | --- |
 | `package/loftreader.sh` | Builds the two packages LoftReader installs (below). |
-| `package/desktop/` | A desktop flavour with the same `run.sh` commands, for the KOReader/LoftReader emulator on a Linux desktop or VM: Chrome for Testing (pinned in `chrome.json`) in a Libra Colour sized window, with the same DevTools port. |
+| `package/desktop/` | A desktop flavour with the same `run.sh` commands, for the KOReader/LoftReader emulator on a Linux desktop or VM: a Chromium snapshot build (pinned in `chrome.json`; Chrome for Testing would show an "only for automated testing" bar) in a Libra Colour sized window without tabs or address bar, with the same DevTools port. |
 | `loftreader/base.json` | The KOBrowser release the Kobo package is made from, pinned by SHA-256. |
 | `loftreader/VERSION` | The package version LoftReader's update channel sees. |
 

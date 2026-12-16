@@ -1,7 +1,8 @@
 #!/bin/sh
-# Puts Chrome for Testing (the version pinned in chrome.json, checked against
-# its SHA-256) into chrome/ next to run.sh. Chrome for Testing is a plain
-# directory, so it avoids the confinement of Ubuntu's Chromium snap.
+# Puts Chromium (the open-source snapshot build pinned in chrome.json, checked
+# against its SHA-256) into chrome/ next to run.sh. A snapshot is a plain
+# directory, so it avoids the confinement of Ubuntu's Chromium snap; unlike
+# Chrome for Testing it shows no "only for automated testing" bar.
 #
 #   install-chrome.sh            download and install (skipped when current)
 #   install-chrome.sh --deps     also install its system libraries with apt
@@ -10,24 +11,26 @@ set -eu
 DIR=$(cd "$(dirname "$0")" && pwd)
 meta=$DIR/chrome.json
 field() { sed -n "s/.*\"$1\": *\"\([^\"]*\)\".*/\1/p" "$meta"; }
-version=$(field version) url=$(field url) sha=$(field sha256)
+version=$(field version) url=$(field url) sha=$(field sha256) zdir=$(field dir)
 if [ -x "$DIR/chrome/chrome" ] && [ "$(cat "$DIR/chrome/.version" 2>/dev/null)" = "$version" ]; then
-    echo "Chrome for Testing $version is installed"
+    echo "Chromium $version is installed"
 else
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    echo "Downloading Chrome for Testing $version"
+    echo "Downloading Chromium $version"
     curl -fsSL --retry 3 -o "$tmp/chrome.zip" "$url"
     echo "$sha  $tmp/chrome.zip" | sha256sum -c --quiet
     unzip -q "$tmp/chrome.zip" -d "$tmp/x"
     rm -rf "$DIR/chrome"
-    mv "$tmp/x/chrome-linux64" "$DIR/chrome"
+    mv "$tmp/x/${zdir:-chrome-linux}" "$DIR/chrome"
     echo "$version" > "$DIR/chrome/.version"
     echo "Installed in $DIR/chrome"
 fi
-if [ "${1:-}" = --deps ] && [ -f "$DIR/chrome/deb.deps" ]; then
-    # The packages Chrome lists in deb.deps, under the names this release
-    # uses: of "a | b" the first one apt knows, and "libfoo" may be "libfoot64".
+deps=$DIR/chrome/deb.deps
+[ -f "$deps" ] || deps=$DIR/deb.deps
+if [ "${1:-}" = --deps ] && [ -f "$deps" ]; then
+    # The packages Chrome needs (deb.deps, as Chrome for Testing lists them),
+    # under the names this release uses: of "a | b" the first one apt knows, and "libfoo" may be "libfoot64".
     has() { apt-cache policy "$1" 2>/dev/null | grep -q 'Candidate: [^(]'; }
     pkgs=""
     while IFS= read -r line; do
@@ -35,7 +38,7 @@ if [ "${1:-}" = --deps ] && [ -f "$DIR/chrome/deb.deps" ]; then
             if has "$alt"; then pkgs="$pkgs $alt"; break; fi
             if has "${alt}t64"; then pkgs="$pkgs ${alt}t64"; break; fi
         done
-    done < "$DIR/chrome/deb.deps"
+    done < "$deps"
     # shellcheck disable=SC2086
     sudo apt-get install -y -qq $pkgs >/dev/null
 fi
