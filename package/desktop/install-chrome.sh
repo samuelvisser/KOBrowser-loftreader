@@ -26,9 +26,18 @@ else
     echo "Installed in $DIR/chrome"
 fi
 if [ "${1:-}" = --deps ] && [ -f "$DIR/chrome/deb.deps" ]; then
-    # The packages Chrome needs, as Chrome for Testing lists them.
-    # shellcheck disable=SC2046
-    sudo apt-get install -y -qq $(sed 's/ *(.*//' "$DIR/chrome/deb.deps" | tr '\n' ' ') >/dev/null
+    # The packages Chrome lists in deb.deps, under the names this release
+    # uses: of "a | b" the first one apt knows, and "libfoo" may be "libfoot64".
+    has() { apt-cache policy "$1" 2>/dev/null | grep -q 'Candidate: [^(]'; }
+    pkgs=""
+    while IFS= read -r line; do
+        for alt in $(echo "$line" | sed 's/([^)]*)//g; s/|/ /g'); do
+            if has "$alt"; then pkgs="$pkgs $alt"; break; fi
+            if has "${alt}t64"; then pkgs="$pkgs ${alt}t64"; break; fi
+        done
+    done < "$DIR/chrome/deb.deps"
+    # shellcheck disable=SC2086
+    sudo apt-get install -y -qq $pkgs >/dev/null
 fi
 if [ "${1:-}" = --deps ]; then
     # Ubuntu 24.04 and later block the user namespaces Chrome's own sandbox
