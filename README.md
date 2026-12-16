@@ -1,5 +1,7 @@
 # KOBrowser
 
+> **LoftReader fork.** This is the browser of [LoftReader](https://github.com/samuelvisser/loftreader). Upstream KOBrowser is unchanged; the fork adds LoftReader's packages and a desktop flavour for its emulator. See [loftreader/README.md](loftreader/README.md).
+
 **A real web browser for Kindle and Kobo e-readers.** It opens the modern
 sites that the built-in browsers can't, because it is built on current
 Chromium (Blink + V8, version 158). It draws straight to the e-ink screen,
