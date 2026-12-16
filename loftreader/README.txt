@@ -9,5 +9,5 @@ it restores the page, turns pages with the page buttons, saves reading
 progress, and adds "Pin this page" and "Done" while browsing. It only
 displays documents: it never saves, prints or exports them.
 
-Fork: https://github.com/samuelvisser/KOBrowser
+Fork: https://github.com/samuelvisser/KOBrowser-loftreader
 Upstream: https://github.com/avoloshko/KOBrowser
