@@ -51,8 +51,14 @@ run_browser() {
     [ -u "$sb" ] && export CHROME_DEVEL_SANDBOX="$sb"
     if [ "${KOBROWSER_APP:-0}" = 1 ]; then target="--app=$url"; else target=$url; fi
     log "starting $chrome: $url"
+    # Wayland or X11, whichever the desktop has. Without this Chrome tries
+    # X11, which fails on a Wayland session started without XAUTHORITY or
+    # XDG_SESSION_TYPE (e.g. from a service).
+    platform=
+    if [ -n "${WAYLAND_DISPLAY:-}" ]; then platform=--ozone-platform=wayland
+    elif [ -n "${DISPLAY:-}" ]; then platform=--ozone-platform=x11; fi
     # shellcheck disable=SC2086
-    "$chrome" --user-data-dir="$profile" --no-first-run --no-default-browser-check \
+    "$chrome" $platform --user-data-dir="$profile" --no-first-run --no-default-browser-check \
         --disable-background-networking --disable-component-update --disable-sync \
         --window-size="${KOBROWSER_WINDOW:-632,840}" --force-device-scale-factor=1 \
         --remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 \
